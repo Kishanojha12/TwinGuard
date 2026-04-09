@@ -1,0 +1,121 @@
+# ============================================================================
+# TwinGuard Configuration
+# Evil Twin Wi-Fi Detection System
+# ============================================================================
+
+# General settings
+general:
+  app_name: "TwinGuard"
+  version: "1.0.0"
+  debug: false
+  log_level: "INFO"           # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  log_file: "logs/twinguard.log"
+
+# Scanner settings
+scanner:
+  interface: "wlan0"           # Wireless interface name
+  scan_interval: 5             # Seconds between scans
+  monitor_mode: true           # Enable monitor mode (Linux only)
+  demo_mode: true              # Use simulated data (for testing/Windows)
+  channel_hop: true            # Enable channel hopping
+  channel_hop_interval: 0.5    # Seconds per channel
+
+# Database settings
+database:
+  path: "data/twinguard.db"
+  backup_interval: 3600        # Backup every hour (seconds)
+
+# Fingerprint database settings
+fingerprint:
+  learning_threshold: 3        # Min observations before trusting
+  profile_expiry_days: 90      # Days before profile needs re-validation
+  max_bssids_per_ssid: 10      # Maximum BSSIDs per SSID
+
+# Anomaly detection thresholds
+anomaly:
+  # BSSID mismatch
+  bssid_mismatch_score: 50
+
+  # RSSI anomaly detection
+  rssi:
+    ema_alpha: 0.2             # Exponential Moving Average smoothing factor
+    z_score_low: 1.5           # Z-score threshold for low anomaly
+    z_score_high: 3.0          # Z-score threshold for high anomaly
+    score_low: 20              # Points for low anomaly (1.5 <= z < 3.0)
+    score_high: 40             # Points for high anomaly (z >= 3.0)
+    persistent_scans: 3        # Scans before persistent anomaly bonus
+    persistent_bonus: 15       # Bonus points for persistent anomaly
+
+  # Encryption downgrade
+  encryption_downgrade_score: 40
+
+  # Channel mismatch
+  channel_mismatch_score: 15
+
+# TLS validation settings
+tls:
+  enabled: true
+  timeout: 10                  # Connection timeout in seconds
+  verify_ocsp: true            # Enable OCSP checking
+  verify_ct: false             # Enable Certificate Transparency (experimental)
+  pin_cache_ttl: 3600          # HPKP cache TTL in seconds
+  test_hosts:                  # Hosts to validate on suspicious networks
+    - "www.google.com"
+    - "www.cloudflare.com"
+
+# Behavioral analysis settings
+behavioral:
+  enabled: true
+  geo_deviation_threshold: 500   # Meters
+  velocity_threshold: 900        # km/h
+  temporal_anomaly_score: 15
+  geo_deviation_score: 25
+  velocity_anomaly_score: 30
+  history_retention_days: 30
+
+# Risk scoring engine
+risk_scoring:
+  weights:
+    fingerprint: 0.35           # F — fingerprint anomaly
+    rssi: 0.25                  # R — RSSI anomaly
+    certificate: 0.25           # C — certificate anomaly
+    behavioral: 0.15            # B — behavioral anomaly
+  thresholds:
+    allow_max: 29               # 0–29 → ALLOW
+    warn_max: 69                # 30–69 → WARN
+    # 70–100 → BLOCK
+
+# API settings
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:5173"
+  jwt_secret: "CHANGE_ME_IN_PRODUCTION_USE_STRONG_SECRET"
+  jwt_algorithm: "HS256"
+  jwt_expiry_minutes: 60
+  default_admin_user: "admin"
+  default_admin_password: "twinguard_admin"  # Change in production!
+
+# Notification settings
+notifications:
+  desktop:
+    enabled: true
+    min_severity: "WARN"       # WARN or BLOCK
+  email:
+    enabled: false
+    smtp_host: "smtp.gmail.com"
+    smtp_port: 587
+    smtp_user: ""
+    smtp_password: ""
+    from_address: ""
+    to_addresses: []
+    min_severity: "BLOCK"
+
+# Export settings
+export:
+  output_dir: "exports"
+  formats:
+    - "json"
+    - "csv"

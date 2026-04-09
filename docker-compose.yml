@@ -1,0 +1,59 @@
+# ============================================================================
+# TwinGuard Docker Compose
+# ============================================================================
+
+version: "3.9"
+
+services:
+  # --- Backend API ---
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: twinguard-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - twinguard-data:/app/data
+      - twinguard-logs:/app/logs
+      - twinguard-exports:/app/exports
+    environment:
+      - TWINGUARD_DEMO_MODE=true
+      - TWINGUARD_LOG_LEVEL=INFO
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/stats')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - twinguard-net
+
+  # --- Frontend Dashboard ---
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: twinguard-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - twinguard-net
+
+volumes:
+  twinguard-data:
+    driver: local
+  twinguard-logs:
+    driver: local
+  twinguard-exports:
+    driver: local
+
+networks:
+  twinguard-net:
+    driver: bridge
