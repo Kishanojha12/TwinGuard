@@ -16,7 +16,7 @@ scanner:
   interface: "wlan0"           # Wireless interface name
   scan_interval: 5             # Seconds between scans
   monitor_mode: true           # Enable monitor mode (Linux only)
-  demo_mode: true              # Use simulated data (for testing/Windows)
+  demo_mode: false             # Set true for testing/Windows, false for real scanning on Linux
   channel_hop: true            # Enable channel hopping
   channel_hop_interval: 0.5    # Seconds per channel
 
