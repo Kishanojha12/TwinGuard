@@ -135,7 +135,7 @@ twinguard/
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/twinguard.git
+git clone https://github.com/Kishanojha12/twinguard.git
 cd twinguard
 
 # Start everything
